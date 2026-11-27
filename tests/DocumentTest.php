@@ -3,6 +3,7 @@
 namespace alcamo\dom;
 
 use alcamo\exception\{
+DataValidationFailed,
     FileLoadFailed,
     SyntaxError,
     Uninitialized
@@ -241,5 +242,72 @@ class DocumentTest extends TestCase
         );
 
         $doc->getXsltStylesheet();
+    }
+
+    public function testValidateDcIdentifier(): void
+    {
+        $doc1 = Document::newFromPathname(self::DATA_DIR . 'foo.xml');
+
+        $this->assertSame(
+            '',
+            $doc1->documentElement
+                ->getAttributeNS(Document::DC_NS, 'identifier')
+        );
+
+        /* No dc:identifier is OK. */
+        $doc1->validateDcIdentifier();
+
+        $doc2 = Document::newFromPathname(self::DATA_DIR . 'empty-baz.xml');
+
+        $this->assertSame(
+            'empty-baz',
+            $doc2->documentElement
+                ->getAttributeNS(Document::DC_NS, 'identifier')
+        );
+
+        /* Correct dc:identifier is OK. */
+        $doc2->validateDcIdentifier();
+
+        $doc3 = clone $doc2;
+
+        $this->assertNull($doc3->getIdentifierUri());
+
+        /* No identifier URI is OK. */
+        $doc3->validateDcIdentifier();
+
+        $doc4 = Document::newFromPathname(self::DATA_DIR . 'foo.xml');
+
+        $doc4->documentElement
+            ->setAttributeNS(Document::DC_NS, 'dc:identifier', 'foo:bar');
+
+        $this->assertSame(
+            'foo:bar',
+            $doc4->documentElement
+                ->getAttributeNS(Document::DC_NS, 'identifier')
+        );
+
+        /* dc:identifier containing colon is OK. */
+        $doc4->validateDcIdentifier();
+
+        $doc5 = Document::newFromXmlText(
+            '<?xml version="1.0"?>'
+                . '<qux xmlns:dc="http://purl.org/dc/terms/" '
+                . 'dc:identifier="qux"/>'
+        );
+
+        /* Identifier URI with hash is OK. */
+        $doc5->validateDcIdentifier();
+
+        $doc6 = Document::newFromPathname(self::DATA_DIR . 'foo.xml');
+
+        $doc6->documentElement
+            ->setAttributeNS(Document::DC_NS, 'dc:identifier', 'bar');
+
+        $this->expectException(DataValidationFailed::class);
+        $this->expectExceptionMessage(
+            'dc:identifier "bar" does not match document URI'
+        );
+
+        $doc6->validateDcIdentifier();
     }
 }

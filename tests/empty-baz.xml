@@ -3,4 +3,4 @@
 <baz
     xmlns="http://bar.example.com"
     xmlns:dc="http://purl.org/dc/terms/"
-    dc:identifier="BAZ"/>
+    dc:identifier="empty-baz"/>

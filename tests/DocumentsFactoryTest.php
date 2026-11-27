@@ -42,7 +42,7 @@ class DocumentsFactoryTest extends TestCase
 
         $this->assertSame(3, count($documents));
 
-        $this->assertSame([ 'bar', 'foo', 'BAZ' ], $documents->getKeys());
+        $this->assertSame([ 'bar', 'foo', 'empty-baz' ], $documents->getKeys());
     }
 
     public function testCreateFromGlob(): void

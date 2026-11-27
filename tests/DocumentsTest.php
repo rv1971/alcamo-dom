@@ -30,7 +30,7 @@ class DocumentsTest extends TestCase
 
         $this->assertSame($foo, $documents['foo.xml']);
         $this->assertSame($bar, $documents['my-bar']);
-        $this->assertSame($baz, $documents['BAZ']);
+        $this->assertSame($baz, $documents['empty-baz']);
     }
 
     public function testConstructException1()
@@ -55,10 +55,10 @@ class DocumentsTest extends TestCase
 
         $this->expectException(DataValidationFailed::class);
         $this->expectExceptionMessage(
-            'Validation failed for key "BAZ"; '
+            'Validation failed for key "empty-baz"; '
                 . 'two different documents for the same key'
         );
 
-        new Documents([ 'BAZ' => $foo, $baz ]);
+        new Documents([ 'empty-baz' => $foo, $baz ]);
     }
 }

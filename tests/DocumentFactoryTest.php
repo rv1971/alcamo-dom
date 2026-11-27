@@ -19,7 +19,7 @@ class BazDocument extends Document
 class MyDocumentFactory extends DocumentFactory
 {
     public const DC_IDENTIFIER_PREFIX_TO_CLASS = [
-        'BAZ' => BazDocument::class
+        'empty-baz' => BazDocument::class
     ];
 
     public const NS_NAME_TO_CLASS = [

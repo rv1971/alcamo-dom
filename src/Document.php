@@ -506,6 +506,58 @@ class Document extends \DOMDocument implements
         $this->xsltStylesheet_ = false;
     }
 
+    /**
+     * @brief Check if dc:identifier corresponds to the file URI
+     *
+     * Check whether the attribute `dc:identifier` of the document element, if
+     * set, is equal to the basename in the identifier URI without suffix. The
+     * check is skipped if
+     * - there is no `dc:identifier` attribute, because it is the document
+     *   schema's task to rule whether such an attribute is required;
+     * - there is no identifier URI;
+     * - `dc:identifier` contains a colon, which is considered an indicator
+     *   that a different identifier system is used;
+     * - the document URI has been created by alcamo::uri::DataHashUriFactory,
+     *   in which case it contains a hash rather than a file name.
+     */
+    public function validateDcIdentifier(): void
+    {
+        $dcIdentifier =
+            $this->documentElement->getAttributeNS(self::DC_NS, 'identifier');
+
+        if ($dcIdentifier != '' && strpos($dcIdentifier, ':') === false) {
+            $identifierUri = $this->getIdentifierUri();
+
+            if (
+                isset($identifierUri)
+                    && substr(
+                        $identifierUri,
+                        0,
+                        strlen(DataHashUriFactory::URI_PREFIX)
+                    ) != DataHashUriFactory::URI_PREFIX
+            ) {
+                $identifier = pathinfo(
+                    (new Uri($identifierUri))->getPath(),
+                    PATHINFO_FILENAME
+                );
+
+                if ($dcIdentifier != $identifier) {
+                    throw (new DataValidationFailed())->setMessageContext(
+                        [
+                            'atUri' => $this->getBaseUri(),
+                            'inData' => 'dc:identifier',
+                            'atLine' => $this->documentElement->getLineNo(),
+                            'extraMessage' =>
+                                'dc:identifier "' . $dcIdentifier
+                                . '" does not match document URI "'
+                                . $identifierUri . '"'
+                        ]
+                    );
+                }
+            }
+        }
+    }
+
     /// Perform any initialization to be done after document loading
     protected function afterLoad(): void
     {
