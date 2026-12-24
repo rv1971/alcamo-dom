@@ -24,17 +24,6 @@ class Attr extends \DOMAttr implements
         return $this->value;
     }
 
-    /**
-     * @brief Return the attribute value appropriately converted
-     *
-     * This implementation simply returns the string content. It is meant to
-     * be overriden by more sophisticated methods in derived classes.
-     */
-    public function getValue()
-    {
-        return $this->value;
-    }
-
     public function getLang(): ?Lang
     {
         return $this->parentNode->getLang();

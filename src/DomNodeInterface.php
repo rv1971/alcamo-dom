@@ -15,4 +15,6 @@ interface DomNodeInterface extends
     Rfc5147Interface,
     \Stringable
 {
+    /// Return the node value appropriately converted
+    public function getValue();
 }

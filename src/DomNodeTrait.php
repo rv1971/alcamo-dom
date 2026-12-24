@@ -13,6 +13,17 @@ trait DomNodeTrait
     use Rfc5147Trait;
 
     /**
+     * @brief Return the element value appropriately converted
+     *
+     * This implementation simply returns the text content. It is meant to
+     * be overriden by more sophisticated methods in derived classes.
+     */
+    public function getValue()
+    {
+        return $this->textContent;
+    }
+
+    /**
      * @brief Create a prefix for a given namespace name
      *
      * @note To be called only if lookupPrefix() returns `null`.
