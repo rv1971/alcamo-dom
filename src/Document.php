@@ -3,9 +3,11 @@
 namespace alcamo\dom;
 
 use alcamo\collection\PreventWriteArrayAccessTrait;
+use alcamo\dom\schema\Schema;
 use alcamo\exception\{
     DataValidationFailed,
     ErrorHandler,
+    ExceptionInterface,
     FileLoadFailed,
     SyntaxError,
     Uninitialized
@@ -300,6 +302,12 @@ class Document extends \DOMDocument implements
         return $this->identifierUri_;
     }
 
+    /// Get the main schema from the document factory's schema factory
+    public function getSchema(): Schema
+    {
+        return $this->getDocumentFactory()->getSchemaFactory()->getMainSchema();
+    }
+
     /**
      * @brief Load a URI into this document
      *
@@ -554,6 +562,35 @@ class Document extends \DOMDocument implements
                         ]
                     );
                 }
+            }
+        }
+    }
+
+    /**
+     * @brief Check whether the node values found via $xPath denote
+     * Rdfs:Datatype resources
+     *
+     * @throw if any such node value is neither the URI of a non-XML-Schema
+     * predefined RDF datatype nor resolves to a simple XML Schema type.
+     */
+    public function validateRdfsDatatypeUris(string $xPath): void
+    {
+        $schema = $this->getSchema();
+
+        foreach ($this->query($xPath) as $node) {
+            $uri = $node->resolveUri($node->getValue());
+
+            try {
+                $schema->validateRdfsDatatypeUri($uri);
+            } catch (ExceptionInterface $e) {
+                $e->addMessageContext(
+                    [
+                        'atUri' => $this->documentURI,
+                        'atLine' => $node->getLineNo()
+                    ]
+                );
+
+                throw $e;
             }
         }
     }

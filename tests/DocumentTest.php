@@ -3,7 +3,7 @@
 namespace alcamo\dom;
 
 use alcamo\exception\{
-DataValidationFailed,
+    DataValidationFailed,
     FileLoadFailed,
     SyntaxError,
     Uninitialized
@@ -309,5 +309,15 @@ class DocumentTest extends TestCase
         );
 
         $doc6->validateDcIdentifier();
+    }
+
+    public function testValidateRdfsDatatypeUris(): void
+    {
+        $doc = Document::newFromPathname(self::DATA_DIR . 'rdf-type.xml');
+
+        $this->expectException(DataValidationFailed::class);
+        $this->expectExceptionMessage('Validation failed at line 9 at URI');
+
+        $doc->validateRdfsDatatypeUris('/*/rdf:type');
     }
 }

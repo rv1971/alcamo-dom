@@ -1,0 +1,10 @@
+<?xml version='1.0'?>
+
+<foo
+    xmlns="http://foo.example.org"
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:type>http://www.w3.org/1999/02/22-rdf-syntax-ns#langString</rdf:type>
+  <rdf:type>http://www.w3.org/2001/XMLSchema#integer</rdf:type>
+  <rdf:type>foo.xsd#ListOfEnum</rdf:type>
+  <rdf:type>foo.xsd#InvalidId</rdf:type>
+</foo>
