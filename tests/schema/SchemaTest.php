@@ -13,6 +13,7 @@ use alcamo\dom\schema\component\{
     TypeInterface,
     UnionType
 };
+use alcamo\exception\DataValidationFailed;
 use alcamo\uri\{FileUriFactory, Uri};
 use alcamo\xml\XName;
 use GuzzleHttp\Psr7\UriResolver;
@@ -429,13 +430,13 @@ class SchemaTest extends TestCase
     public function lookupElementTypeProvider(): array
     {
         return [
-            [ 'bar', 14 ],
+            [ 'bar', 18 ],
             [ 'annotation', 1286 ],
             [ 'appinfo', 1259 ],
             [ 'corge', null ],
-            [ 'empty', 31 ],
-            [ 'qux', 64 ],
-            [ 'quux', 39 ]
+            [ 'empty', 35 ],
+            [ 'qux', 68 ],
+            [ 'quux', 43 ]
         ];
     }
 
@@ -531,5 +532,53 @@ class SchemaTest extends TestCase
                 'http://www.w3.org/2001/XMLSchema'
             ]
         ];
+    }
+
+    public function testValidateRdfsDatatypeUri()
+    {
+        self::$schema_->validateRdfsDatatypeUri(
+            'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString'
+        );
+
+        self::$schema_->validateRdfsDatatypeUri(
+            'http://www.w3.org/1999/02/22-rdf-syntax-ns#HTML'
+        );
+
+        self::$schema_->validateRdfsDatatypeUri(
+            'http://www.w3.org/1999/02/22-rdf-syntax-ns#XMLLiteral'
+        );
+
+        self::$schema_->validateRdfsDatatypeUri(
+            'http://www.w3.org/2001/XMLSchema#decimal'
+        );
+
+        self::$schema_->validateRdfsDatatypeUri(
+            (new FileUriFactory())->create(
+                __DIR__ . DIRECTORY_SEPARATOR . 'qux.1.xsd',
+                'ListOfEnum'
+            )
+        );
+
+        self::$schema_->validateRdfsDatatypeUri(
+            (new FileUriFactory())->create(
+                __DIR__ . DIRECTORY_SEPARATOR . 'qux.2.xsd',
+                'SafeCurie'
+            )
+        );
+
+        $this->expectException(DataValidationFailed::class);
+        $this->expectExceptionMessage(
+            'Validation failed; Return value of '
+                . 'alcamo\dom\schema\Schema::createTypeFromXsdElement() '
+                . 'must implement interface '
+                . 'alcamo\dom\schema\component\TypeInterface'
+        );
+
+        self::$schema_->validateRdfsDatatypeUri(
+            (new FileUriFactory())->create(
+                __DIR__ . DIRECTORY_SEPARATOR . 'bar.xsd',
+                'bar'
+            )
+        );
     }
 }

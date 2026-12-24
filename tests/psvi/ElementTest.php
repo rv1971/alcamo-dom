@@ -91,7 +91,7 @@ class ElementTest extends TestCase
             [
                 '*',
                 'bar',
-                14,
+                18,
                 HavingDocumentationDecorator::class,
                 'Lorem ipsum.4243'
             ],
@@ -119,35 +119,35 @@ class ElementTest extends TestCase
             [
                 '*/*[local-name() = "baz"]',
                 'baz',
-                31,
+                35,
                 BazDecorator::class,
                 ''
             ],
             [
                 '*/*[@xsi:type]',
                 'baz',
-                52,
+                56,
                 BazDecorator::class,
                 'Lorem ipsum.4243'
             ],
             [
                 '*/*[@xsi:type]/*[@xsi:type]',
                 'baz',
-                52,
+                56,
                 BazDecorator::class,
                 '4243'
             ],
             [
                 '*//*[local-name() = "qux"]',
                 'qux',
-                64,
+                68,
                 HavingDocumentationDecorator::class,
                 42
             ],
             [
                 '*//*[local-name() = "quux"]',
                 'quux',
-                39,
+                43,
                 QuuxDecorator::class,
                 ''
             ]

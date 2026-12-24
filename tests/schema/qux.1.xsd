@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<!DOCTYPE xsd:schema [
+<!ATTLIST xsd:simpleType id ID #IMPLIED>
+]>
+
 <xsd:schema
     xmlns="https://qux.example.edu"
     xmlns:xsd="http://www.w3.org/2001/XMLSchema"

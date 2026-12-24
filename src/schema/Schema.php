@@ -65,6 +65,13 @@ class Schema implements
     public const PREDEFINED_XSI_ATTRS =
         [ 'nil' => 'boolean', 'type' => 'QName' ];
 
+    /// URIs of predefined RDF datatype which are XML Schema datatypes
+    public const NON_XML_SCHEMA_RDF_DATATYPE_URIS = [
+        'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString',
+        'http://www.w3.org/1999/02/22-rdf-syntax-ns#HTML',
+        'http://www.w3.org/1999/02/22-rdf-syntax-ns#XMLLiteral'
+    ];
+
     private $xsds_ = [];             ///< Map of URI string to Xsd
     private $topXsds_ = [];          ///< Map of URI string to Xsd
     private $nonTopXsds_ = [];       ///< Map of URI string to Xsd
@@ -518,6 +525,21 @@ class Schema implements
         $this->addXsds([ $xsdElement->ownerDocument ]);
 
         return $this->getGlobalElement($xsdElement->getComponentXName());
+    }
+
+    /**
+     * @brief Check whether $uri denotes an Rdfs:Datatype resource
+     *
+     * @throw if $uri is neither the URI of a non-XML-Schema predefined RDF
+     * datatype nor resolves to a simple XML Schema type.
+     */
+    public function validateRdfsDatatypeUri($uri): void
+    {
+        if (in_array($uri, static::NON_XML_SCHEMA_RDF_DATATYPE_URIS)) {
+            return;
+        }
+
+        $this->createTypeFromUri($uri);
     }
 
     /// Initialize all global definitions
