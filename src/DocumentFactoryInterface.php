@@ -33,6 +33,10 @@ interface DocumentFactoryInterface extends
      * [DOMDocument::load()](https://www.php.net/manual/en/domdocument.load). If
      * not given, an implementation-dependent is used.
      *
+     * @param $schemaLocationsMap Map of namespace names to schema locations
+     * to add to xsi:schemaLocation. Items replace existing items with the
+     * same namespace name.
+     *
      * @return
      * - If $uri has no fragment, an alcamo::dom::Document.
      * - Otherwise, if $uri has a fragment and the document contains an
@@ -44,6 +48,7 @@ interface DocumentFactoryInterface extends
         ?string $class = null,
         ?bool $useCache = null,
         ?int $loadFlags = null,
-        ?int $libXmloptions = null
+        ?int $libXmloptions = null,
+        ?iterable $schemaLocationsMap = null
     ): ?\DOMNode;
 }

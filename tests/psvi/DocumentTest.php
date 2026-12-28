@@ -13,6 +13,9 @@ class DocumentTest extends TestCase
     public const FOO_PATH = __DIR__ . DIRECTORY_SEPARATOR
         . 'foo.xml';
 
+    public const FOO2_PATH = __DIR__ . DIRECTORY_SEPARATOR
+        . 'foo2.xml';
+
     public const BAR_PATH = __DIR__ . DIRECTORY_SEPARATOR
         . '..' . DIRECTORY_SEPARATOR
         . 'schema' . DIRECTORY_SEPARATOR
@@ -40,6 +43,35 @@ class DocumentTest extends TestCase
         $this->assertSame(
             $fooDoc->getSchema(),
             $barDoc->getSchema()
+        );
+
+        $foo2Doc = (new DocumentFactory())->createFromUri(
+            (new FileUriFactory())->create(self::FOO2_PATH),
+            null,
+            null,
+            null,
+            null,
+            [
+                'http://foo.example.org'
+                    => __DIR__ . DIRECTORY_SEPARATOR . 'foo.xsd'
+            ]
+        );
+
+        $this->assertNotSame($fooDoc, $foo2Doc);
+
+        $this->assertSame(
+            $fooDoc->getSchema(),
+            $foo2Doc->getSchema()
+        );
+
+        $this->assertSame(
+            [
+                'http://foo.example.org'
+                    => __DIR__ . DIRECTORY_SEPARATOR . 'foo.xsd',
+                'http://www.w3.org/XML/1998/namespace'
+                => '../../xsd/xml.xsd'
+            ],
+            $foo2Doc->documentElement->{'xsi:schemaLocation'}
         );
     }
 

@@ -24,7 +24,7 @@ class ShallowDocument extends Document
      *
      * See loadXmlText() for details.
      */
-    public function loadUri($uri): void
+    public function loadUri($uri, ?iterable $schemaLocationsMap = null): void
     {
         $errorLevel = error_reporting(E_ERROR);
 
@@ -39,7 +39,7 @@ class ShallowDocument extends Document
                 ->setMessageContext([ 'filename' => $uri ]);
         }
 
-        $this->loadXmlText($xmlText);
+        $this->loadXmlText($xmlText, $schemaLocationsMap);
     }
 
     /**
@@ -48,8 +48,11 @@ class ShallowDocument extends Document
      * @warning The first tag must end within the first @ref MAX_LENGH bytes
      * of the data.
      */
-    public function loadXmlText(string $xmlText, $uri = null): void
-    {
+    public function loadXmlText(
+        string $xmlText,
+        $uri = null,
+        ?iterable $schemaLocationsMap = null
+    ): void {
         /** Use a regular expression to find the first string in angular
          *  brackets which comes after any xml declarations, processing
          *  instructions and comments, and which contains quotes only in
@@ -79,7 +82,7 @@ class ShallowDocument extends Document
         $firstTagText = substr($xmlText, 0, $bracketPos)
             . (($xmlText[$bracketPos - 1] == '/') ? '>' : '/>');
 
-        parent::loadXmlText($firstTagText, $uri);
+        parent::loadXmlText($firstTagText, $uri, $schemaLocationsMap);
     }
 
     /// Do nothing after load

@@ -331,4 +331,24 @@ class ConverterPoolTest extends TestCase
             $element
         );
     }
+
+    /**
+     * @dataProvider mapToPairsProvider
+     */
+    public function testMapToPairs($data, $expectedResult): void
+    {
+        $this->assertSame(
+            $expectedResult,
+            ConverterPool::mapToPairs($data)
+        );
+    }
+
+    public function mapToPairsProvider(): array
+    {
+        return [
+            [ [], '' ],
+            [ [ 'foo' => 'F' ], 'foo F' ],
+            [ [ 'baz' => 'Z', 'bar' => 'R' ], 'baz Z bar R' ]
+        ];
+    }
 }

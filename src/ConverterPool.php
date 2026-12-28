@@ -479,4 +479,16 @@ class ConverterPool implements NamespaceConstantsInterface
                 : Converter::getMainConverter())
             ->convert($value, $context, $typeXName);
     }
+
+    /// Inverse of pairsToMap()
+    public static function mapToPairs(iterable $map): string
+    {
+        $result = '';
+
+        foreach ($map as $key => $value) {
+            $result .= $result === '' ? "$key $value" : " $key $value";
+        }
+
+        return $result;
+    }
 }

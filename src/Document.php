@@ -145,16 +145,21 @@ class Document extends \DOMDocument implements
      *
      * @param $libxmlOptions See $options in
      * [DOMDocument::load()](https://www.php.net/manual/en/domdocument.load)
+     *
+     * @param $schemaLocationsMap Map of namespace names to schema locations
+     * to add to xsi:schemaLocation. Items replace existing items with the
+     * same namespace name.
      */
     public static function newFromUri(
         $uri,
         ?DocumentFactoryInterface $documentFactory = null,
         ?int $loadFlags = null,
-        ?int $libxmlOptions = null
+        ?int $libxmlOptions = null,
+        ?iterable $schemaLocationsMap = null
     ): self {
         $doc = new static($documentFactory, $loadFlags, $libxmlOptions, $uri);
 
-        $doc->loadUri($uri);
+        $doc->loadUri($uri, $schemaLocationsMap);
 
         return $doc;
     }
@@ -172,18 +177,24 @@ class Document extends \DOMDocument implements
      *
      * @param $libxmlOptions See $options in
      * [DOMDocument::load()](https://www.php.net/manual/en/domdocument.load)
+     *
+     * @param $schemaLocationsMap Map of namespace names to schema locations
+     * to add to xsi:schemaLocation. Items replace existing items with the
+     * same namespace name.
      */
     public static function newFromPathname(
         string $pathname,
         ?DocumentFactoryInterface $documentFactory = null,
         ?int $loadFlags = null,
-        ?int $libxmlOptions = null
+        ?int $libxmlOptions = null,
+        ?iterable $schemaLocationsMap = null
     ): self {
         return static::newFromUri(
             (new FileUriFactory())->create($pathname),
             $documentFactory,
             $loadFlags,
-            $libxmlOptions
+            $libxmlOptions,
+            $schemaLocationsMap
         );
     }
 
@@ -202,17 +213,22 @@ class Document extends \DOMDocument implements
      * [DOMDocument::load()](https://www.php.net/manual/en/domdocument.load)
      *
      * @param $uri Document URI
+     *
+     * @param $schemaLocationsMap Map of namespace names to schema locations
+     * to add to xsi:schemaLocation. Items replace existing items with the
+     * same namespace name.
      */
     public static function newFromXmlText(
         string $xmlText,
         ?DocumentFactoryInterface $documentFactory = null,
         ?int $loadFlags = null,
         ?int $libxmlOptions = null,
-        $uri = null
+        $uri = null,
+        ?iterable $schemaLocationsMap = null
     ) {
         $doc = new static($documentFactory, $loadFlags, $libxmlOptions, $uri);
 
-        $doc->loadXmlText($xmlText, $uri);
+        $doc->loadXmlText($xmlText, $uri, $schemaLocationsMap);
 
         return $doc;
     }
@@ -312,8 +328,16 @@ class Document extends \DOMDocument implements
      * @brief Load a URI into this document
      *
      * @param $uri URI to get the data from
+     *
+     * @param $schemaLocationsMap Map of namespace names to schema locations
+     * to add to xsi:schemaLocation. Items replace existing items with the
+     * same namespace name.
+     *
+     * @param $schemaLocationsMap Map of namespace names to schema locations
+     * to add to xsi:schemaLocation. Items replace existing items with the
+     * same namespace name.
      */
-    public function loadUri($uri): void
+    public function loadUri($uri, ?iterable $schemaLocationsMap = null): void
     {
         $handler = new ErrorHandler();
 
@@ -342,6 +366,10 @@ class Document extends \DOMDocument implements
             $this->identifierUri_ =  (string)UriNormalizer::normalize($uri);
         }
 
+        if (isset($schemaLocationsMap)) {
+            $this->addSchemaLocations($schemaLocationsMap);
+        }
+
         /** After loading, run the afterLoad() hook. */
         $this->afterLoad();
     }
@@ -353,8 +381,11 @@ class Document extends \DOMDocument implements
      *
      * @param $uri Document URI
      */
-    public function loadXmlText(string $xmlText, $uri = null): void
-    {
+    public function loadXmlText(
+        string $xmlText,
+        $uri = null,
+        ?iterable $schemaLocationsMap = null
+    ): void {
         $handler = new ErrorHandler();
 
         try {
@@ -372,6 +403,10 @@ class Document extends \DOMDocument implements
         }
 
         $this->identifierUri_ = (new DataHashUriFactory())->create($xmlText);
+
+        if (isset($schemaLocationsMap)) {
+            $this->addSchemaLocations($schemaLocationsMap);
+        }
 
         /** After loading, run the afterLoad() hook. */
         $this->afterLoad();
@@ -684,6 +719,33 @@ class Document extends \DOMDocument implements
 
         if ($this->loadFlags_ & self::FORMAT_AND_REPARSE) {
             (new DocumentModifier())->reparse($this);
+        }
+    }
+
+    private function addSchemaLocations(iterable $schemaLocationsMap): void
+    {
+        $documentElement = $this->documentElement;
+
+        if ($documentElement->hasAttributeNS(self::XSI_NS, 'schemaLocation')) {
+            $schemaLocationsMap2 = ConverterPool::pairsToMap(
+                $documentElement->getAttributeNS(self::XSI_NS, 'schemaLocation')
+            );
+
+            foreach ($schemaLocationsMap as $nsName => $schemaUri) {
+                $schemaLocationsMap2[$nsName] = $schemaUri;
+            }
+
+            $documentElement->setAttributeNS(
+                self::XSI_NS,
+                'xsi:schemaLocation',
+                ConverterPool::mapToPairs($schemaLocationsMap2)
+            );
+        } else {
+            $documentElement->setAttributeNS(
+                self::XSI_NS,
+                'xsi:schemaLocation',
+                ConverterPool::mapToPairs($schemaLocationsMap)
+            );
         }
     }
 }

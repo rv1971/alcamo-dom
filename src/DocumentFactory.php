@@ -124,7 +124,8 @@ class DocumentFactory implements DocumentFactoryInterface
         ?string $class = null,
         ?bool $useCache = null,
         ?int $loadFlags = null,
-        ?int $libxmlOptions = null
+        ?int $libxmlOptions = null,
+        ?iterable $schemaLocationsMap = null
     ): ?\DOMNode {
         if (!($uri instanceof UriInterface)) {
             $uri = new Uri($uri);
@@ -186,7 +187,8 @@ class DocumentFactory implements DocumentFactoryInterface
             $docUri,
             $this,
             $loadFlags ?? $this->loadFlags_,
-            $libxmlOptions ?? $this->libxmlOptions_
+            $libxmlOptions ?? $this->libxmlOptions_,
+            $schemaLocationsMap
         );
 
         if ($useCache) {
@@ -217,6 +219,10 @@ class DocumentFactory implements DocumentFactoryInterface
      *
      * @param $uri Document URI
      *
+     * @param $schemaLocationsMap Map of namespace names to schema locations
+     * to add to xsi:schemaLocation. Items replace existing items with the
+     * same namespace name.
+     *
      * If the cache is used, `documentURI` is set to a tag URI containing a
      * hash of the data, which is used as the cache key.
      */
@@ -226,7 +232,8 @@ class DocumentFactory implements DocumentFactoryInterface
         ?bool $useCache = null,
         ?int $loadFlags = null,
         ?int $libxmlOptions = null,
-        ?string $uri = null
+        ?string $uri = null,
+        ?iterable $schemaLocationsMap = null
     ): Document {
         if (isset($uri)) {
             if (isset($this->baseUri_)) {
@@ -272,7 +279,8 @@ class DocumentFactory implements DocumentFactoryInterface
             $this,
             $loadFlags ?? $this->loadFlags_,
             $libxmlOptions ?? $this->libxmlOptions_,
-            $uri
+            $uri,
+            $schemaLocationsMap
         );
 
         if ($useCache) {
