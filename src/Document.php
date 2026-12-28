@@ -630,22 +630,21 @@ class Document extends \DOMDocument implements
         }
     }
 
-    /// Perform any initialization to be done after document loading
-    protected function afterLoad(): void
+    /**
+     * @brief Apply load flags as in afterLoad()
+     *
+     * @param $loadFlags OR-Combination of the above load constants
+     *
+     * This allows, among others, to look into for XInclude elements before
+     * expanding them, or to manipulate a document before validating it.
+     */
+    public function applyLoadFlags(int $loadFlags): void
     {
-        $this->clearCache();
-
-        /** Add file:// protocol to the `documentURI` property if it has an
-         *  absolute path and no other protocol given. */
-        if ($this->documentURI[0] == '/') {
-            $this->documentURI = "file://$this->documentURI";
-        }
-
-        if ($this->loadFlags_ & self::VALIDATE_AFTER_LOAD) {
+        if ($loadFlags & self::VALIDATE_AFTER_LOAD) {
             (new DocumentValidator())->validate($this);
         }
 
-        if ($this->loadFlags_ & self::VALIDATE_XINCLUDE_SHORTHAND_POINTER) {
+        if ($loadFlags & self::VALIDATE_XINCLUDE_SHORTHAND_POINTER) {
             foreach (
                 $this->query(
                     static::SHORTHAND_POINTER_XINCLUDES_XPATH
@@ -700,7 +699,7 @@ class Document extends \DOMDocument implements
             }
         }
 
-        if ($this->loadFlags_ & self::XINCLUDE_AFTER_LOAD) {
+        if ($loadFlags & self::XINCLUDE_AFTER_LOAD) {
             try {
                 $this->xinclude($this->libxmlOptions_);
             } catch (\ErrorException $e) {
@@ -712,14 +711,28 @@ class Document extends \DOMDocument implements
                 }
             }
 
-            if ($this->loadFlags_ & self::VALIDATE_AFTER_XINCLUDE) {
+            if ($loadFlags & self::VALIDATE_AFTER_XINCLUDE) {
                 (new DocumentValidator())->validate($this);
             }
         }
 
-        if ($this->loadFlags_ & self::FORMAT_AND_REPARSE) {
+        if ($loadFlags & self::FORMAT_AND_REPARSE) {
             (new DocumentModifier())->reparse($this);
         }
+    }
+
+    /// Perform any initialization to be done after document loading
+    protected function afterLoad(): void
+    {
+        $this->clearCache();
+
+        /** Add file:// protocol to the `documentURI` property if it has an
+         *  absolute path and no other protocol given. */
+        if ($this->documentURI[0] == '/') {
+            $this->documentURI = "file://$this->documentURI";
+        }
+
+        $this->applyLoadFlags($this->loadFlags_);
     }
 
     private function addSchemaLocations(iterable $schemaLocationsMap): void
